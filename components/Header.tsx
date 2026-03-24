@@ -10,7 +10,7 @@ const sectionMeta: Record<Section, { title: string; subtitle: string; color: str
   },
   "candle-intel": {
     title: "Candle Intel",
-    subtitle: "Real-time market signals & pattern analysis",
+    subtitle: "Competitor intelligence — 5 stores, 490+ products, daily 7am UTC",
     color: "text-green-400",
   },
   "resell-radar": {

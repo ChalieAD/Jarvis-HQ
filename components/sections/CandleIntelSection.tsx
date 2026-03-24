@@ -1,263 +1,227 @@
 "use client";
 
-const ArrowUpIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
-    <line x1="12" y1="19" x2="12" y2="5" /><polyline points="5 12 12 5 19 12" />
-  </svg>
-);
-const ArrowDownIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
-    <line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" />
-  </svg>
-);
+import { useState, useEffect } from "react";
+import { getLatestAgentOutput, type AgentOutput, type CandleIntelSummary } from "@/lib/supabase";
+
+// ── Icons ─────────────────────────────────────────────────────────────────────
+
 const ZapIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
   </svg>
 );
 
-const signals = [
-  {
-    pair: "BTC/USDT",
-    direction: "LONG",
-    timeframe: "4H",
-    pattern: "Bullish Engulfing",
-    entry: "$67,240",
-    target: "$71,500",
-    stop: "$65,800",
-    rr: "3.1R",
-    confidence: 87,
-    status: "active",
-    change: "+4.2%",
-    up: true,
-  },
-  {
-    pair: "ETH/USDT",
-    direction: "LONG",
-    timeframe: "1D",
-    pattern: "Morning Star",
-    entry: "$3,521",
-    target: "$3,900",
-    stop: "$3,350",
-    rr: "2.2R",
-    confidence: 79,
-    status: "active",
-    change: "+2.8%",
-    up: true,
-  },
-  {
-    pair: "SOL/USDT",
-    direction: "SHORT",
-    timeframe: "4H",
-    pattern: "Shooting Star",
-    entry: "$183.50",
-    target: "$168.00",
-    stop: "$190.00",
-    rr: "2.4R",
-    confidence: 73,
-    status: "watch",
-    change: "-1.3%",
-    up: false,
-  },
-  {
-    pair: "LINK/USDT",
-    direction: "LONG",
-    timeframe: "1H",
-    pattern: "Hammer + Support",
-    entry: "$14.80",
-    target: "$17.20",
-    stop: "$13.90",
-    rr: "2.7R",
-    confidence: 81,
-    status: "active",
-    change: "+5.1%",
-    up: true,
-  },
-  {
-    pair: "AVAX/USDT",
-    direction: "SHORT",
-    timeframe: "1D",
-    pattern: "Bearish Harami",
-    entry: "$38.20",
-    target: "$33.00",
-    stop: "$40.50",
-    rr: "2.3R",
-    confidence: 68,
-    status: "watch",
-    change: "-2.7%",
-    up: false,
-  },
-  {
-    pair: "MATIC/USDT",
-    direction: "LONG",
-    timeframe: "1H",
-    pattern: "Three White Soldiers",
-    entry: "$0.892",
-    target: "$1.050",
-    stop: "$0.840",
-    rr: "3.0R",
-    confidence: 84,
-    status: "active",
-    change: "+6.3%",
-    up: true,
-  },
-];
+const TrendingUpIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" />
+  </svg>
+);
 
-const marketStats = [
-  { label: "BTC Dominance", value: "52.3%", sub: "+0.8% 24h" },
-  { label: "Total Market Cap", value: "$2.41T", sub: "+3.1% 24h" },
-  { label: "Fear & Greed", value: "72", sub: "Greed" },
-  { label: "Active Signals", value: "4", sub: "2 watching" },
-];
+// ── Loading skeleton ──────────────────────────────────────────────────────────
 
-const MiniCandle = ({ up, body }: { up: boolean; body: number }) => (
-  <div className="flex flex-col items-center gap-0.5 w-3">
-    <div className={`w-px h-1 ${up ? "bg-green-400" : "bg-red-400"}`} />
-    <div
-      className={`w-2 rounded-sm ${up ? "bg-green-400" : "bg-red-400"}`}
-      style={{ height: `${body}px` }}
-    />
-    <div className={`w-px h-1 ${up ? "bg-green-400" : "bg-red-400"}`} />
+const Skeleton = ({ className }: { className?: string }) => (
+  <div className={`animate-pulse rounded bg-white/[0.05] ${className}`} />
+);
+
+const LoadingSkeleton = () => (
+  <div className="space-y-5 max-w-5xl">
+    <div className="grid grid-cols-4 gap-3">
+      {[...Array(4)].map((_, i) => (
+        <div key={i} className="glass-card rounded-xl p-4 space-y-2">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-6 w-12" />
+          <Skeleton className="h-3 w-16" />
+        </div>
+      ))}
+    </div>
+    <div className="rounded-2xl p-5 border border-white/[0.05] space-y-3">
+      <Skeleton className="h-4 w-48" />
+      <div className="grid grid-cols-5 gap-3 mt-4">
+        {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+      </div>
+    </div>
+    <Skeleton className="h-40 rounded-xl" />
   </div>
 );
 
+const NoData = () => (
+  <div className="flex flex-col items-center justify-center h-64 text-center">
+    <div className="text-4xl mb-4">🕯️</div>
+    <div className="text-white/50 font-semibold mb-1">No data yet</div>
+    <div className="text-white/25 text-sm">Agent runs daily at 7am UTC</div>
+  </div>
+);
+
+// ── Price tier bar ────────────────────────────────────────────────────────────
+
+const TierBar = ({ label, count, total, color }: { label: string; count: number; total: number; color: string }) => {
+  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between text-[10px]">
+        <span className="text-white/40">{label}</span>
+        <span className="font-mono text-white/50">{pct}%</span>
+      </div>
+      <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
+      </div>
+      <div className="text-[10px] text-white/25 font-mono">{count} products</div>
+    </div>
+  );
+};
+
+// ── Main component ────────────────────────────────────────────────────────────
+
 export default function CandleIntelSection() {
-  const mockChart = [
-    { up: true, body: 8 }, { up: false, body: 5 }, { up: true, body: 12 },
-    { up: true, body: 7 }, { up: false, body: 4 }, { up: true, body: 15 },
-    { up: true, body: 9 }, { up: false, body: 6 }, { up: true, body: 18 },
-    { up: true, body: 11 }, { up: true, body: 14 }, { up: false, body: 3 },
-    { up: true, body: 16 }, { up: true, body: 13 },
+  const [row, setRow] = useState<AgentOutput | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getLatestAgentOutput("candle-intel")
+      .then((data) => setRow(data))
+      .catch((e) => setError(String(e)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <LoadingSkeleton />;
+
+  if (error) return (
+    <div className="flex items-center justify-center h-64 text-red-400 text-sm">
+      Failed to load: {error}
+    </div>
+  );
+
+  if (!row) return <NoData />;
+
+  const s = row.summary as unknown as CandleIntelSummary;
+  const stores = Object.entries(s.store_summaries ?? {});
+  const tiers = s.price_tiers ?? {};
+  const totalTiered = Object.values(tiers).reduce((a, b) => a + b, 0);
+  const runDate = new Date(row.run_date + "T00:00:00").toLocaleDateString("en-GB", {
+    weekday: "short", day: "numeric", month: "short",
+  });
+
+  const kpiStats = [
+    { label: "Products Tracked", value: String(s.total_products),           sub: `${s.total_stores} stores`,           color: "text-green-400" },
+    { label: "New Drops (30d)",  value: String(s.total_new_drops),           sub: `Most active: ${s.most_active_store?.split(" ")[0] ?? "—"}`, color: "text-cyan-400" },
+    { label: "Market Avg Price", value: `$${s.market_avg_price?.toFixed(2) ?? "—"}`, sub: "across all stores", color: "text-green-400" },
+    { label: "Most Active",      value: s.most_active_store?.split(" ")[0] ?? "—", sub: "most new drops",  color: "text-amber-400" },
   ];
 
   return (
     <div className="space-y-5 max-w-5xl">
-      {/* Market overview */}
+
+      {/* Last updated */}
+      <div className="flex items-center justify-end gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-green-400 status-live" />
+        <span className="text-[11px] text-white/25 font-mono">
+          Last run: {runDate} · {s.total_products} products · {s.total_stores} competitors
+        </span>
+      </div>
+
+      {/* KPI cards */}
       <div className="grid grid-cols-4 gap-3">
-        {marketStats.map((s) => (
-          <div key={s.label} className="glass-card rounded-xl p-4">
-            <div className="text-[10px] font-medium text-white/30 uppercase tracking-widest mb-1.5">{s.label}</div>
-            <div className="text-lg font-bold text-white">{s.value}</div>
-            <div className="text-[10px] text-green-400 font-medium mt-1">{s.sub}</div>
+        {kpiStats.map((stat) => (
+          <div key={stat.label} className="glass-card rounded-xl p-4">
+            <div className="text-[10px] font-medium text-white/30 uppercase tracking-widest mb-1.5">
+              {stat.label}
+            </div>
+            <div className="text-lg font-bold text-white">{stat.value}</div>
+            <div className="flex items-center gap-1 mt-1">
+              <TrendingUpIcon />
+              <span className={`text-[10px] font-medium ${stat.color}`}>{stat.sub}</span>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Mini chart + summary */}
+      {/* Store breakdown */}
       <div
         className="rounded-2xl p-5 border border-green-400/10 relative overflow-hidden"
         style={{ background: "linear-gradient(135deg, rgba(74,222,128,0.03) 0%, rgba(0,0,0,0) 60%)" }}
       >
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <ZapIcon />
-              Market Pulse — BTC/USDT · 4H
-            </h2>
-            <p className="text-xs text-white/35 mt-1">
-              AI pattern recognition scanning 47 pairs across 6 timeframes
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="text-2xl font-bold font-mono text-white">$67,240</div>
-            <div className="flex items-center gap-1 justify-end text-green-400 text-xs font-medium">
-              <ArrowUpIcon />
-              <span>+4.2% today</span>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 mb-4">
+          <ZapIcon />
+          <h2 className="text-sm font-bold text-white">Competitor Breakdown</h2>
+          <span className="ml-auto text-[10px] text-white/25 font-mono">Daily 7am UTC</span>
         </div>
 
-        {/* Candle chart mock */}
-        <div className="flex items-end gap-1 h-16 mb-2 px-1">
-          {mockChart.map((c, i) => (
-            <MiniCandle key={i} up={c.up} body={c.body} />
-          ))}
-          {/* Current candle */}
-          <div className="flex flex-col items-center gap-0.5 w-3 opacity-80 animate-pulse-slow">
-            <div className="w-px h-2 bg-green-400" />
-            <div className="w-2 rounded-sm bg-green-400 h-5" />
-            <div className="w-px h-1 bg-green-400" />
-          </div>
-        </div>
-        <div className="h-px bg-white/[0.04] mb-2" />
-        <div className="flex items-center gap-4 text-[10px] text-white/25 font-mono">
-          <span>RSI: 58.4</span>
-          <span>MACD: Bullish Cross</span>
-          <span>EMA20 &gt; EMA50</span>
-          <span>Vol: 142K</span>
+        <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(stores.length, 5)}, 1fr)` }}>
+          {stores.map(([name, data]) => {
+            const shortName = name.split(" ")[0]; // First word
+            const newPct = data.total_products > 0 ? Math.round((data.new_last_30d / data.total_products) * 100) : 0;
+            return (
+              <div key={name} className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 space-y-2">
+                <div className="text-xs font-semibold text-white truncate" title={name}>{shortName}</div>
+                <div className="space-y-1.5">
+                  <div>
+                    <div className="text-[9px] text-white/25 uppercase tracking-wider mb-0.5">Products</div>
+                    <div className="text-sm font-bold font-mono text-white">{data.total_products}</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-white/25 uppercase tracking-wider mb-0.5">Avg Price</div>
+                    <div className="text-sm font-bold font-mono text-green-400">
+                      {data.avg_price != null ? `$${data.avg_price.toFixed(0)}` : "—"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-white/25 uppercase tracking-wider mb-0.5">New Drops</div>
+                    <div className="flex items-center gap-1">
+                      <div className="flex-1 h-1 rounded-full bg-white/[0.06] overflow-hidden">
+                        <div className="h-full rounded-full bg-green-400" style={{ width: `${Math.min(newPct * 3, 100)}%` }} />
+                      </div>
+                      <span className="text-[10px] font-mono text-white/40">{data.new_last_30d}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Signals grid */}
+      {/* Price tier distribution */}
+      <div className="glass-card rounded-xl p-5">
+        <div className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-4">
+          Price Tier Distribution
+        </div>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+          <TierBar label="Budget  (< $25)"    count={tiers.budget_under_25 ?? 0}   total={totalTiered} color="#10b981" />
+          <TierBar label="Mid  ($25 – $50)"   count={tiers.mid_25_to_50 ?? 0}      total={totalTiered} color="#3b82f6" />
+          <TierBar label="Premium  ($50 – $100)" count={tiers.premium_50_to_100 ?? 0} total={totalTiered} color="#8b5cf6" />
+          <TierBar label="Luxury  ($100+)"    count={tiers.luxury_100_plus ?? 0}   total={totalTiered} color="#f59e0b" />
+        </div>
+      </div>
+
+      {/* Store table */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-white/70">Active Signals</h3>
-          <span className="text-[10px] text-white/25 font-mono">Scanned 2 min ago</span>
+          <h3 className="text-sm font-semibold text-white/70">Full Competitor Table</h3>
+          <span className="text-[10px] text-white/25 font-mono">Shopify /products.json · {s.total_products} products</span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {signals.map((sig) => (
+        <div className="rounded-xl border border-white/[0.05] overflow-hidden">
+          <div className="grid grid-cols-[1fr,90px,90px,100px] gap-4 px-4 py-2.5 text-[10px] font-semibold text-white/25 uppercase tracking-widest bg-white/[0.02] border-b border-white/[0.04]">
+            <span>Store</span>
+            <span className="text-right">Products</span>
+            <span className="text-right">Avg Price</span>
+            <span className="text-right">New Drops</span>
+          </div>
+          {stores.map(([name, data], i) => (
             <div
-              key={sig.pair}
-              className="glass-card rounded-xl p-4 cursor-pointer group hover:border-white/[0.12] transition-all duration-200"
+              key={name}
+              className={`grid grid-cols-[1fr,90px,90px,100px] gap-4 px-4 py-3 items-center hover:bg-white/[0.02] transition-all duration-150 ${
+                i < stores.length - 1 ? "border-b border-white/[0.03]" : ""
+              }`}
             >
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-white font-mono">{sig.pair}</span>
-                  <span
-                    className={`text-[9px] font-bold px-1.5 py-0.5 rounded tracking-widest ${
-                      sig.direction === "LONG"
-                        ? "text-green-400 bg-green-400/10 border border-green-400/20"
-                        : "text-red-400 bg-red-400/10 border border-red-400/20"
-                    }`}
-                  >
-                    {sig.direction}
-                  </span>
-                  <span className="text-[9px] text-white/25 bg-white/[0.04] border border-white/[0.06] px-1.5 py-0.5 rounded font-mono">
-                    {sig.timeframe}
-                  </span>
-                </div>
-                <div className={`flex items-center gap-1 text-xs font-bold font-mono ${sig.up ? "text-green-400" : "text-red-400"}`}>
-                  {sig.up ? <ArrowUpIcon /> : <ArrowDownIcon />}
-                  {sig.change}
-                </div>
+              <div className="text-sm font-medium text-white">{name}</div>
+              <div className="text-sm font-mono text-white/60 text-right">{data.total_products}</div>
+              <div className="text-sm font-mono text-green-400 text-right font-semibold">
+                {data.avg_price != null ? `$${data.avg_price.toFixed(2)}` : "—"}
               </div>
-
-              <div className="text-xs text-white/50 mb-3 font-medium">{sig.pattern}</div>
-
-              <div className="grid grid-cols-3 gap-2 mb-3 text-center">
-                {[
-                  { label: "Entry", value: sig.entry },
-                  { label: "Target", value: sig.target },
-                  { label: "Stop", value: sig.stop },
-                ].map((p) => (
-                  <div key={p.label} className="bg-white/[0.03] rounded-lg py-1.5">
-                    <div className="text-[9px] text-white/25 uppercase tracking-wider mb-0.5">{p.label}</div>
-                    <div className="text-[11px] font-mono font-semibold text-white">{p.value}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-between">
-                {/* Confidence bar */}
-                <div className="flex items-center gap-2 flex-1">
-                  <span className="text-[9px] text-white/25 font-medium uppercase tracking-wider">Conf.</span>
-                  <div className="flex-1 h-1 rounded-full bg-white/[0.06] overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${sig.confidence}%`,
-                        background: sig.confidence > 80 ? "#4ade80" : sig.confidence > 70 ? "#fbbf24" : "#f87171",
-                      }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-mono text-white/40">{sig.confidence}%</span>
-                </div>
-                <span
-                  className={`text-[10px] font-bold font-mono ml-3 ${
-                    sig.direction === "LONG" ? "text-green-400" : "text-red-400"
-                  }`}
-                >
-                  {sig.rr}
+              <div className="text-right">
+                <span className={`text-sm font-mono font-bold ${data.new_last_30d > 0 ? "text-cyan-400" : "text-white/25"}`}>
+                  {data.new_last_30d > 0 ? `+${data.new_last_30d}` : "—"}
                 </span>
               </div>
             </div>
