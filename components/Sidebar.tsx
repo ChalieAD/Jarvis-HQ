@@ -2,6 +2,7 @@
 
 import { Section } from "@/app/page";
 import clsx from "clsx";
+import PipelineHealth from "@/components/PipelineHealth";
 
 interface NavItem {
   id: Section;
@@ -251,18 +252,8 @@ export default function Sidebar({
         })}
       </nav>
 
-      {/* Status / Footer */}
-      {!collapsed && (
-        <div className="px-4 py-4 border-t border-white/[0.04]">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 status-live" />
-            <span className="text-[11px] text-white/30 font-medium">All agents online</span>
-          </div>
-          <div className="text-[10px] text-white/15 font-mono">
-            v2.4.1 · Updated just now
-          </div>
-        </div>
-      )}
+      {/* Pipeline Health Footer */}
+      <PipelineHealth collapsed={collapsed} />
 
       {/* Collapse toggle */}
       <button
