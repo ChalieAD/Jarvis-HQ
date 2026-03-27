@@ -60,7 +60,7 @@ export async function getLatestAgentOutput(
     .from("agent_outputs")
     .select("*")
     .eq("agent_name", agentName)
-    .order("run_date", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(1)
     .single();
 
