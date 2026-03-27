@@ -59,6 +59,16 @@ export type CandleIntelSummary = {
   >;
 };
 
+// Task queue row shape
+export type TaskQueueRow = {
+  id: string;
+  task: string;
+  source: string;
+  status: string;
+  created_at: string;
+  executed_at: string | null;
+};
+
 // ── Fetchers ──────────────────────────────────────────────────────────────────
 
 export async function getLatestAgentOutput(
@@ -77,4 +87,19 @@ export async function getLatestAgentOutput(
     return null;
   }
   return data;
+}
+
+export async function queueTask(
+  task: string,
+  source: string
+): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from("task_queue")
+    .insert({ task, source, status: "pending" });
+
+  if (error) {
+    console.error("[Supabase] Error writing task:", error.message);
+    return { error: error.message };
+  }
+  return { error: null };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getLatestAgentOutput, type AgentOutput, type BrainSummary } from "@/lib/supabase";
+import { getLatestAgentOutput, queueTask, type AgentOutput, type BrainSummary } from "@/lib/supabase";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -33,6 +33,37 @@ const CandleIcon = () => (
     <rect x="12" y="4" width="6" height="12" rx="1" />
   </svg>
 );
+
+// ── Execute button ────────────────────────────────────────────────────────────
+
+type ExecState = "idle" | "loading" | "done" | "error";
+
+const ExecuteButton = ({ action }: { action: string }) => {
+  const [state, setState] = useState<ExecState>("idle");
+
+  const handleClick = async () => {
+    setState("loading");
+    const { error } = await queueTask(action, "brain-agent");
+    setState(error ? "error" : "done");
+  };
+
+  if (state === "done") return (
+    <span className="text-[10px] font-mono text-green-400 shrink-0">queued</span>
+  );
+  if (state === "error") return (
+    <span className="text-[10px] font-mono text-red-400 shrink-0">failed</span>
+  );
+
+  return (
+    <button
+      onClick={handleClick}
+      disabled={state === "loading"}
+      className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-lg border border-violet-400/20 text-violet-400 bg-violet-400/5 hover:bg-violet-400/10 hover:border-violet-400/40 transition-all duration-150 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+    >
+      {state === "loading" ? "..." : "Execute"}
+    </button>
+  );
+};
 
 // ── Loading skeleton ──────────────────────────────────────────────────────────
 
@@ -154,7 +185,8 @@ export default function BrainSection() {
               <span className="shrink-0 w-6 h-6 rounded-full bg-violet-400/10 border border-violet-400/20 flex items-center justify-center text-[11px] font-bold text-violet-400 font-mono mt-0.5">
                 {i + 1}
               </span>
-              <span className="text-sm text-white/80 leading-relaxed">{action}</span>
+              <span className="text-sm text-white/80 leading-relaxed flex-1">{action}</span>
+              <ExecuteButton action={action} />
             </li>
           ))}
         </ol>
