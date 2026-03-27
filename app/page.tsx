@@ -4,14 +4,15 @@ import { useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import AINewsSection from "@/components/sections/AINewsSection";
+import BrainSection from "@/components/sections/BrainSection";
 import CandleIntelSection from "@/components/sections/CandleIntelSection";
 import ResellRadarSection from "@/components/sections/ResellRadarSection";
 import UpworkJobsSection from "@/components/sections/UpworkJobsSection";
 
-export type Section = "ai-news" | "candle-intel" | "resell-radar" | "upwork-jobs";
+export type Section = "brain" | "ai-news" | "candle-intel" | "resell-radar" | "upwork-jobs";
 
 export default function JarvisHQ() {
-  const [activeSection, setActiveSection] = useState<Section>("ai-news");
+  const [activeSection, setActiveSection] = useState<Section>("brain");
   const [time, setTime] = useState(new Date());
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -21,6 +22,7 @@ export default function JarvisHQ() {
   }, []);
 
   const sectionComponents: Record<Section, React.ReactNode> = {
+    "brain": <BrainSection />,
     "ai-news": <AINewsSection />,
     "candle-intel": <CandleIntelSection />,
     "resell-radar": <ResellRadarSection />,

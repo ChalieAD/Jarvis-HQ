@@ -3,6 +3,11 @@
 import { Section } from "@/app/page";
 
 const sectionMeta: Record<Section, { title: string; subtitle: string; color: string }> = {
+  "brain": {
+    title: "Brain Brief",
+    subtitle: "Daily action brief synthesised from all agents — 9am UTC",
+    color: "text-violet-400",
+  },
   "ai-news": {
     title: "AI News",
     subtitle: "Latest intelligence from AI research & industry",

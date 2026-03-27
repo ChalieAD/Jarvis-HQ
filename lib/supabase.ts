@@ -32,6 +32,14 @@ export type AINewsSummary = {
   }>;
 };
 
+// Brain Agent summary shape
+export type BrainSummary = {
+  summary: string;
+  top_actions: string[];
+  tool_updates: string;
+  market_opportunities: string;
+};
+
 // Candle Intel summary shape
 export type CandleIntelSummary = {
   total_products: number;

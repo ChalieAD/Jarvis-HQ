@@ -15,6 +15,15 @@ interface NavItem {
   badge?: string;
 }
 
+const BrainIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+    <path d="M9.5 2a2.5 2.5 0 0 1 5 0v.5A2.5 2.5 0 0 1 12 5a2.5 2.5 0 0 1-2.5-2.5V2z" />
+    <path d="M5 8.5A3.5 3.5 0 0 1 8.5 5h7A3.5 3.5 0 0 1 19 8.5v.5a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 9v-.5z" />
+    <path d="M5 13a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4" />
+    <path d="M9 17v3M15 17v3" />
+  </svg>
+);
+
 const BotIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
     <rect x="3" y="8" width="18" height="12" rx="2" />
@@ -81,6 +90,15 @@ const JarvisLogoIcon = () => (
 );
 
 const navItems: NavItem[] = [
+  {
+    id: "brain",
+    label: "Brain Brief",
+    shortLabel: "Brain",
+    color: "text-violet-400",
+    glowColor: "rgba(167,139,250,0.12)",
+    dotColor: "bg-violet-400",
+    icon: <BrainIcon />,
+  },
   {
     id: "ai-news",
     label: "AI News",
