@@ -3,6 +3,8 @@ import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
+export const maxDuration = 60; // Allow up to 60s for 4 sequential/parallel AI calls
+
 const JUDGE_SYSTEM = `You are an impartial AI debate judge. You have received the same question answered by three different AI models: Claude, GPT-4o, and Gemini.
 
 Your job:

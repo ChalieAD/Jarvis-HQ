@@ -21,7 +21,7 @@ interface ParsedJudge {
 
 function parseJudge(text: string): ParsedJudge {
   const section = (label: string) => {
-    const re = new RegExp(`${label}\\s*\\n([\\s\\S]*?)(?=\\n[A-Z]{3,}\\n|$)`, "i");
+    const re = new RegExp(String.raw`${label}\s*\n([\s\S]*?)(?=\n[A-Z]{3,}\n|$)`, "i");
     const m = text.match(re);
     return m ? m[1].trim() : "";
   };
