@@ -67,26 +67,36 @@ export async function POST(request: Request) {
 
   const geminiText =
     geminiResult.status === "fulfilled"
-      ? geminiResult.value.response.text()
+      ? (() => {
+          try {
+            return geminiResult.value.response.text();
+          } catch (e) {
+            return `[Gemini error: ${String(e)}]`;
+          }
+        })()
       : `[Gemini error: ${String(geminiResult.reason)}]`;
 
   // Judge call — sequential, needs all three answers
-  const judgeResponse = await anthropic.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 1024,
-    system: JUDGE_SYSTEM,
-    messages: [
-      {
-        role: "user",
-        content: `Question: ${question}\n\nClaude's answer:\n${claudeText}\n\nGPT-4o's answer:\n${gptText}\n\nGemini's answer:\n${geminiText}`,
-      },
-    ],
-  });
-
-  const judgeText =
-    judgeResponse.content[0].type === "text"
-      ? judgeResponse.content[0].text
-      : "";
+  let judgeText = "";
+  try {
+    const judgeResponse = await anthropic.messages.create({
+      model: "claude-sonnet-4-6",
+      max_tokens: 2048,
+      system: JUDGE_SYSTEM,
+      messages: [
+        {
+          role: "user",
+          content: `Question: ${question}\n\nClaude's answer:\n${claudeText}\n\nGPT-4o's answer:\n${gptText}\n\nGemini's answer:\n${geminiText}`,
+        },
+      ],
+    });
+    judgeText =
+      judgeResponse.content[0].type === "text"
+        ? judgeResponse.content[0].text
+        : "[Judge returned no text]";
+  } catch (e) {
+    judgeText = `[Judge error: ${String(e)}]`;
+  }
 
   return NextResponse.json({ claude: claudeText, gpt4o: gptText, gemini: geminiText, judge: judgeText });
 }
