@@ -270,7 +270,7 @@ export default function AIDebateSection() {
     },
     {
       name: "Gemini",
-      label: "gemini-1.5-flash",
+      label: "gemini-2.0-flash",
       color: "#60a5fa",
       borderColor: "rgba(96,165,250,0.15)",
       glowColor: "rgba(96,165,250,0.08)",
