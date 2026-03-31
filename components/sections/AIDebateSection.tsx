@@ -42,7 +42,7 @@ function parseJudge(text: string): ParsedJudge {
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 
 const Skeleton = ({ className }: { className?: string }) => (
-  <div className={`animate-pulse rounded bg-white/[0.05] ${className}`} />
+  <div className={`animate-pulse rounded bg-white/[0.05] ${className ?? ""}`} />
 );
 
 const ModelSkeleton = () => (
@@ -137,6 +137,9 @@ const JudgeVerdict = ({ judge, isLoading }: { judge: string; isLoading: boolean 
 
   const { agreements, disagreements, synthesis } = parseJudge(judge);
 
+  // If parser found nothing, show raw judge output
+  const showRaw = agreements.length === 0 && disagreements.length === 0 && !synthesis;
+
   return (
     <div
       className="rounded-2xl p-6 space-y-5"
@@ -154,50 +157,56 @@ const JudgeVerdict = ({ judge, isLoading }: { judge: string; isLoading: boolean 
         <span className="text-[10px] text-white/20 font-mono">Claude · synthesis</span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Agreements */}
-        {agreements.length > 0 && (
-          <div className="space-y-2.5">
-            <p className="text-[10px] font-semibold tracking-widest uppercase text-green-400/70">
-              ✓ Where they agreed
-            </p>
-            <ul className="space-y-1.5">
-              {agreements.map((a, i) => (
-                <li key={i} className="flex gap-2 text-sm text-white/60 leading-relaxed">
-                  <span className="text-green-400/50 shrink-0 mt-0.5">·</span>
-                  <span>{a}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+      {showRaw ? (
+        <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">{judge}</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Agreements */}
+            {agreements.length > 0 && (
+              <div className="space-y-2.5">
+                <p className="text-[10px] font-semibold tracking-widest uppercase text-green-400/70">
+                  ✓ Where they agreed
+                </p>
+                <ul className="space-y-1.5">
+                  {agreements.map((a, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-white/60 leading-relaxed">
+                      <span className="text-green-400/50 shrink-0 mt-0.5">·</span>
+                      <span>{a}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-        {/* Disagreements */}
-        {disagreements.length > 0 && (
-          <div className="space-y-2.5">
-            <p className="text-[10px] font-semibold tracking-widest uppercase text-red-400/70">
-              ≠ Where they differed
-            </p>
-            <ul className="space-y-1.5">
-              {disagreements.map((d, i) => (
-                <li key={i} className="flex gap-2 text-sm text-white/60 leading-relaxed">
-                  <span className="text-red-400/50 shrink-0 mt-0.5">·</span>
-                  <span>{d}</span>
-                </li>
-              ))}
-            </ul>
+            {/* Disagreements */}
+            {disagreements.length > 0 && (
+              <div className="space-y-2.5">
+                <p className="text-[10px] font-semibold tracking-widest uppercase text-red-400/70">
+                  ≠ Where they differed
+                </p>
+                <ul className="space-y-1.5">
+                  {disagreements.map((d, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-white/60 leading-relaxed">
+                      <span className="text-red-400/50 shrink-0 mt-0.5">·</span>
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {/* Synthesis */}
-      {synthesis && (
-        <div className="space-y-2.5 pt-2 border-t border-white/[0.05]">
-          <p className="text-[10px] font-semibold tracking-widest uppercase text-amber-400/70">
-            ★ Best answer
-          </p>
-          <p className="text-sm text-white/75 leading-relaxed whitespace-pre-wrap">{synthesis}</p>
-        </div>
+          {/* Synthesis */}
+          {synthesis && (
+            <div className="space-y-2.5 pt-2 border-t border-white/[0.05]">
+              <p className="text-[10px] font-semibold tracking-widest uppercase text-amber-400/70">
+                ★ Best answer
+              </p>
+              <p className="text-sm text-white/75 leading-relaxed whitespace-pre-wrap">{synthesis}</p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
