@@ -28,6 +28,11 @@ const sectionMeta: Record<Section, { title: string; subtitle: string; color: str
     subtitle: "High-value freelance opportunities curated by AI",
     color: "text-amber-400",
   },
+  "ai-debate": {
+    title: "AI Debate",
+    subtitle: "Ask a question — Claude, GPT-4o & Gemini answer, then Claude judges",
+    color: "text-blue-400",
+  },
 };
 
 const BellIcon = () => (

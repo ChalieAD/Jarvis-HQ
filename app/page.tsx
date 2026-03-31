@@ -8,8 +8,9 @@ import BrainSection from "@/components/sections/BrainSection";
 import CandleIntelSection from "@/components/sections/CandleIntelSection";
 import ResellRadarSection from "@/components/sections/ResellRadarSection";
 import UpworkJobsSection from "@/components/sections/UpworkJobsSection";
+import AIDebateSection from "@/components/sections/AIDebateSection";
 
-export type Section = "brain" | "ai-news" | "candle-intel" | "resell-radar" | "upwork-jobs";
+export type Section = "brain" | "ai-news" | "candle-intel" | "resell-radar" | "upwork-jobs" | "ai-debate";
 
 export default function JarvisHQ() {
   const [activeSection, setActiveSection] = useState<Section>("brain");
@@ -27,6 +28,7 @@ export default function JarvisHQ() {
     "candle-intel": <CandleIntelSection />,
     "resell-radar": <ResellRadarSection />,
     "upwork-jobs": <UpworkJobsSection />,
+    "ai-debate": <AIDebateSection />,
   };
 
   return (

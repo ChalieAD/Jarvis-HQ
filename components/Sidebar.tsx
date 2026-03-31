@@ -61,6 +61,13 @@ const BriefcaseIcon = () => (
   </svg>
 );
 
+const DebateIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    <path d="M8 10h8M8 14h5" />
+  </svg>
+);
+
 const ChevronLeftIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
     <path d="M15 18l-6-6 6-6" />
@@ -138,6 +145,15 @@ const navItems: NavItem[] = [
     dotColor: "bg-amber-400",
     icon: <BriefcaseIcon />,
     badge: "5",
+  },
+  {
+    id: "ai-debate",
+    label: "AI Debate",
+    shortLabel: "Debate",
+    color: "text-blue-400",
+    glowColor: "rgba(96,165,250,0.12)",
+    dotColor: "bg-blue-400",
+    icon: <DebateIcon />,
   },
 ];
 
